@@ -1,0 +1,10 @@
+﻿shapeID,targetClass,propertyID,propertyLabel,mandatory,repeatable,valueNodeType,valueDataType,valueShape,note
+TransmissionShape,Transmission,hasMaster,스승,TRUE,FALSE,IRI,,,전승 이벤트에는 스승이 무조건 1명
+,,hasDisciple,제자,TRUE,FALSE,IRI,,,전승 이벤트에는 제자가 무조건 1명
+,,startYear,시작 연도,TRUE,FALSE,literal,integer,,전승을 한 연도
+,,aboutWork,바탕,TRUE,TRUE,IRI,,,전승한 바탕 최소 1개
+,,inSchool,유파,TRUE,FALSE,IRI,,,전승의 유파 무조건 1개
+,,,,,,,,,
+,,,,,,,,,
+shapeID,targetClass,왼쪽 경로 → sh:path,오른쪽 속성 → sh:equals,검사 대상,message,,,,
+TransmissionShape,,hasMaster affiliatedWithSchool,inSchool,셰이프,전승의 유파가 스승의 유파와 다르다,,,,

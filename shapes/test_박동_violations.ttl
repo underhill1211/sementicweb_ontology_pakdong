@@ -1,0 +1,413 @@
+@prefix : <http://example.org/pakdong/ext#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@base <http://example.org/pakdong/ext#> .
+
+<http://example.org/pakdong/ext> rdf:type owl:Ontology ;
+                                  dcterms:created "2026-12-07" ;
+                                  dcterms:creator "시멘틱웹시스템구축론연구_박동"@ko ;
+                                  dcterms:description "판소리 명창의 유파, 보유 바탕, 전승의 계보를 추적하여 온톨로지로 정리한다."@ko ;
+                                  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+                                  dcterms:publisher "시멘틱웹시스템구축론연구_박동"@ko ;
+                                  dcterms:title "판소리·국악 전승 계보와 유파 확장 모듈"@ko .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://purl.org/dc/terms/created
+dcterms:created rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/creator
+dcterms:creator rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/description
+dcterms:description rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/license
+dcterms:license rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/modified
+dcterms:modified rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/publisher
+dcterms:publisher rdf:type owl:AnnotationProperty .
+
+
+###  http://purl.org/dc/terms/title
+dcterms:title rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2002/07/owl#versionInfo
+owl:versionInfo rdf:type owl:AnnotationProperty .
+
+
+###  http://www.w3.org/2004/02/skos/core#closeMatch
+skos:closeMatch rdf:type owl:AnnotationProperty .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://example.org/pakdong/ext#aboutWork
+:aboutWork rdf:type owl:ObjectProperty ;
+           rdfs:domain [ rdf:type owl:Class ;
+                         owl:unionOf ( :HolderRecognition
+                                       :Transmission
+                                     )
+                       ] ;
+           rdfs:range :PansoriWork ;
+           rdfs:comment "방향: 보유자 인정 또는 전승 → 판소리 바탕. 그 사건이 다루는 바탕"@ko ;
+           rdfs:label "바탕"@ko .
+
+
+###  http://example.org/pakdong/ext#affiliatedWithSchool
+:affiliatedWithSchool rdf:type owl:ObjectProperty ;
+                      rdfs:subPropertyOf owl:topObjectProperty ;
+                      rdfs:domain :Person ;
+                      rdfs:range :School ;
+                      rdfs:comment "사람이 속한 유파"@ko ;
+                      rdfs:label "소속 유파"@ko .
+
+
+###  http://example.org/pakdong/ext#discipleIn
+:discipleIn rdf:type owl:ObjectProperty ;
+            owl:inverseOf :hasDisciple ;
+            rdfs:domain :Person ;
+            rdfs:range :Transmission ;
+            rdfs:comment "방향: 사람 → 전승. 제자로 참여한 전승(hasDisciple의 역)"@ko ;
+            rdfs:label "제자로 참여한 전승"@ko .
+
+
+###  http://example.org/pakdong/ext#hasDisciple
+:hasDisciple rdf:type owl:ObjectProperty ;
+             rdfs:domain :Transmission ;
+             rdfs:range :Person ;
+             rdfs:comment "방향: 전승 → 사람. 그 전승에서 가르침을 받은 제자"@ko ;
+             rdfs:label "제자"@ko .
+
+
+###  http://example.org/pakdong/ext#hasMaster
+:hasMaster rdf:type owl:ObjectProperty ;
+           owl:inverseOf :masterIn ;
+           rdfs:domain :Transmission ;
+           rdfs:range :Person ;
+           rdfs:comment "방향: 전승 → 사람. 그 전승에서 가르친 스승"@ko ;
+           rdfs:label "스승"@ko .
+
+
+###  http://example.org/pakdong/ext#hasRepertoire
+:hasRepertoire rdf:type owl:ObjectProperty ;
+               rdfs:domain :Person ;
+               rdfs:range :PansoriWork ;
+               rdfs:comment "사람이 보유한 바탕"@ko ;
+               rdfs:label "보유 바탕"@ko .
+
+
+###  http://example.org/pakdong/ext#inSchool
+:inSchool rdf:type owl:ObjectProperty ;
+          rdfs:domain :Transmission ;
+          rdfs:range :School ;
+          rdfs:comment "방향: 전승 → 유파. 그 전승이 속한 유파"@ko ;
+          rdfs:label "유파"@ko .
+
+
+###  http://example.org/pakdong/ext#masterIn
+:masterIn rdf:type owl:ObjectProperty ;
+          rdfs:domain :Person ;
+          rdfs:range :Transmission ;
+          rdfs:comment "방향: 사람 → 전승. 스승으로 참여한 전승(hasMaster의 역)"@ko ;
+          rdfs:label "스승으로 참여한 전승"@ko .
+
+
+###  http://example.org/pakdong/ext#recognizedPerson
+:recognizedPerson rdf:type owl:ObjectProperty ;
+                  rdfs:domain :HolderRecognition ;
+                  rdfs:range :Person ;
+                  rdfs:comment "방향: 보유자 인정 → 사람. 보유자로 인정받은 사람"@ko ;
+                  rdfs:label "인정 대상"@ko .
+
+
+###  http://example.org/pakdong/ext#studiedUnder
+:studiedUnder rdf:type owl:ObjectProperty ;
+              rdfs:domain :Person ;
+              rdfs:range :Person ;
+              owl:propertyChainAxiom ( :discipleIn
+                                       :hasMaster
+                                     ) ;
+              rdfs:comment "방향: 사람 → 사람. 제자로 참여한 전승(discipleIn)의 스승(hasMaster)을 잇는 체인으로 추론되는 사승 관계"@ko ;
+              rdfs:label "사사한 스승"@ko .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://example.org/pakdong/ext#startYear
+:startYear rdf:type owl:DatatypeProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain [ rdf:type owl:Class ;
+                         owl:unionOf ( :HolderRecognition
+                                       :Transmission
+                                     )
+                       ] ;
+           rdfs:range xsd:integer ;
+           rdfs:comment "인정 또는 전승이 시작된 연도(정수). 보유자 인정·전승 두 사건 모두에 쓴다"@ko ;
+           rdfs:label "시작 연도"@ko .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://example.org/pakdong/ext#HolderRecognition
+:HolderRecognition rdf:type owl:Class ;
+                   rdfs:subClassOf owl:Thing ;
+                   rdfs:comment "이벤트 클래스. 어떤 사람이 특정 바탕의 보유자로 인정받은 한 번의 사건(인정 대상·바탕·시작 연도를 묶는다)"@ko ;
+                   rdfs:label "보유자 인정"@ko .
+
+
+###  http://example.org/pakdong/ext#PansoriWork
+:PansoriWork rdf:type owl:Class ;
+             rdfs:subClassOf owl:Thing ;
+             rdfs:comment "동일성 기준: 사설과 소리 구성의 계통이 같은 작품(춘향가 등). 누가 부르든 같은 바탕"@ko ;
+             rdfs:label "판소리 바탕"@ko .
+
+
+###  http://example.org/pakdong/ext#Person
+:Person rdf:type owl:Class ;
+        rdfs:subClassOf owl:Thing ;
+        rdfs:comment "동일성 기준: 생물학적 연속성. 소리꾼·스승·제자·보유자이기를 그만둬도 같은 사람"@ko ;
+        rdfs:label "사람"@ko .
+
+
+###  http://example.org/pakdong/ext#School
+:School rdf:type owl:Class ;
+        rdfs:subClassOf owl:Thing ;
+        rdfs:comment "유파 이름(동편제·서편제 등)은 학설에 따라 개편되므로 하위 클래스가 아니라 인스턴스로 둔다"@ko ;
+        rdfs:label "유파"@ko .
+
+
+###  http://example.org/pakdong/ext#Transmission
+:Transmission rdf:type owl:Class ;
+              rdfs:subClassOf owl:Thing ;
+              rdfs:comment "이벤트 클래스. 스승이 제자에게 소리를 전한 한 번의 사사 관계(스승·제자·바탕·유파·시작 연도를 묶는다)"@ko ;
+              rdfs:label "전승(사사)"@ko .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  http://example.org/pakdong/ext#Bak_Mansun
+:Bak_Mansun rdf:type owl:NamedIndividual ,
+                     :Person ;
+            :affiliatedWithSchool :Dongpyeonje ;
+            :hasRepertoire :Chunhyangga ,
+                           :Jeokbyeokga ;
+            rdfs:label "박만순"@ko ;
+            skos:closeMatch <http://www.wikidata.org/entity/Q12596623> .
+
+
+###  http://example.org/pakdong/ext#Chunhyangga
+:Chunhyangga rdf:type owl:NamedIndividual ,
+                      :PansoriWork ;
+             rdfs:label "춘향가"@ko ;
+             skos:closeMatch <http://www.wikidata.org/entity/Q5116417> .
+
+
+###  http://example.org/pakdong/ext#Dongpyeonje
+:Dongpyeonje rdf:type owl:NamedIndividual ,
+                      :School ;
+             rdfs:label "동편제"@ko ;
+             skos:closeMatch <http://www.wikidata.org/entity/Q16183814> .
+
+
+###  http://example.org/pakdong/ext#Heungboga
+:Heungboga rdf:type owl:NamedIndividual ,
+                    :PansoriWork ;
+           rdfs:label "흥보가"@ko ;
+           skos:closeMatch <http://www.wikidata.org/entity/Q11288641> .
+
+
+###  http://example.org/pakdong/ext#Jeokbyeokga
+:Jeokbyeokga rdf:type owl:NamedIndividual ,
+                      :PansoriWork ;
+             rdfs:label "적벽가"@ko ;
+             skos:closeMatch <http://www.wikidata.org/entity/Q6180119> .
+
+
+###  http://example.org/pakdong/ext#Jeong_Eungmin
+:Jeong_Eungmin rdf:type owl:NamedIndividual ,
+                        :Person ;
+               :affiliatedWithSchool :Seopyeonje ;
+               :hasRepertoire :Chunhyangga ,
+                              :Simcheongga ,
+                              :Sugungga ;
+               rdfs:label "정응민"@ko ;
+               skos:closeMatch <http://www.wikidata.org/entity/Q12615916> .
+
+
+###  http://example.org/pakdong/ext#Kim_Sohui
+:Kim_Sohui rdf:type owl:NamedIndividual ,
+                    :Person ;
+           :affiliatedWithSchool :Seopyeonje ;
+           :hasRepertoire :Chunhyangga ;
+           rdfs:label "김소희"@ko ;
+           skos:closeMatch <http://www.wikidata.org/entity/Q6409431> .
+
+
+###  http://example.org/pakdong/ext#R_Kim_Sohui_Chunhyangga
+:R_Kim_Sohui_Chunhyangga rdf:type owl:NamedIndividual ,
+                                  :HolderRecognition ;
+                         :aboutWork :Chunhyangga ;
+                         :recognizedPerson :Kim_Sohui ;
+                         :startYear 1964 ;
+                         rdfs:label "보유자 인정: 김소희 춘향가"@ko .
+
+
+###  http://example.org/pakdong/ext#R_SeongChangsun_Simcheongga
+:R_SeongChangsun_Simcheongga rdf:type owl:NamedIndividual ,
+                                      :HolderRecognition ;
+                             :aboutWork :Simcheongga ;
+                             :recognizedPerson :Seong_Changsun ;
+                             :startYear 1991 ;
+                             rdfs:label "보유자 인정: 성창순 심청가"@ko .
+
+
+###  http://example.org/pakdong/ext#Seong_Changsun
+:Seong_Changsun rdf:type owl:NamedIndividual ,
+                         :Person ;
+                :affiliatedWithSchool :Seopyeonje ;
+                :hasRepertoire :Chunhyangga ,
+                               :Heungboga ,
+                               :Simcheongga ,
+                               :Sugungga ;
+                rdfs:label "성창순"@ko ;
+                skos:closeMatch <http://www.wikidata.org/entity/Q12602139> .
+
+
+###  http://example.org/pakdong/ext#Seopyeonje
+:Seopyeonje rdf:type owl:NamedIndividual ,
+                     :School ;
+            rdfs:label "서편제"@ko ;
+            skos:closeMatch <http://www.wikidata.org/entity/Q11627221> .
+
+
+###  http://example.org/pakdong/ext#Simcheongga
+:Simcheongga rdf:type owl:NamedIndividual ,
+                      :PansoriWork ;
+             rdfs:label "심청가"@ko ;
+             skos:closeMatch <http://www.wikidata.org/entity/Q11255494> .
+
+
+###  http://example.org/pakdong/ext#Song_Mangap
+:Song_Mangap rdf:type owl:NamedIndividual ,
+                      :Person ;
+             :affiliatedWithSchool :Dongpyeonje ;
+             :hasRepertoire :Chunhyangga ,
+                            :Heungboga ,
+                            :Jeokbyeokga ,
+                            :Simcheongga ,
+                            :Sugungga ;
+             rdfs:label "송만갑"@ko ;
+             skos:closeMatch <http://www.wikidata.org/entity/Q12602876> .
+
+
+###  http://example.org/pakdong/ext#Song_Uryong
+:Song_Uryong rdf:type owl:NamedIndividual ,
+                      :Person ;
+             :affiliatedWithSchool :Dongpyeonje ;
+             :hasRepertoire :Chunhyangga ,
+                            :Heungboga ,
+                            :Jeokbyeokga ,
+                            :Simcheongga ,
+                            :Sugungga ;
+             rdfs:label "송우룡"@ko ;
+             skos:closeMatch <http://www.wikidata.org/entity/Q16178798> .
+
+
+###  http://example.org/pakdong/ext#Sugungga
+:Sugungga rdf:type owl:NamedIndividual ,
+                   :PansoriWork ;
+          rdfs:label "수궁가"@ko ;
+          skos:closeMatch <http://www.wikidata.org/entity/Q4215985> .
+
+
+###  http://example.org/pakdong/ext#T_BakMansun_SongMangap
+:T_BakMansun_SongMangap rdf:type owl:NamedIndividual ,
+                                 :Transmission ;
+                        :aboutWork :Chunhyangga ,
+                                   :Jeokbyeokga ;
+                        :hasDisciple :Song_Mangap ;
+                        :hasMaster :Bak_Mansun ;
+                        :inSchool :Dongpyeonje ;
+                        :startYear 1874 ;
+                        rdfs:label "전승: 박만순→송만갑"@ko .
+
+
+###  http://example.org/pakdong/ext#T_JeongEungmin_SeongChangsun
+:T_JeongEungmin_SeongChangsun rdf:type owl:NamedIndividual ,
+                                       :Transmission ;
+                              :aboutWork :Chunhyangga ,
+                                         :Simcheongga ,
+                                         :Sugungga ;
+                              :hasDisciple :Seong_Changsun ;
+
+                              :inSchool :Seopyeonje ;
+                              :startYear 1964 ;
+                              rdfs:label "전승: 정응민→성창순"@ko .
+<!-- 스승 정보 누락 -->
+
+###  http://example.org/pakdong/ext#T_KimSohui_SeongChangsun
+:T_KimSohui_SeongChangsun rdf:type owl:NamedIndividual ,
+                                   :Transmission ;
+                          :aboutWork :Heungboga ,
+                                     :Simcheongga ;
+                          :hasDisciple :Seong_Changsun ;
+                          :hasMaster :Kim_Sohui ;
+                          :hasDisciple :Song_Mangap ;
+                          :startYear 1961 ;
+                          rdfs:label "전승: 김소희→성창순"@ko .
+<!-- 제자 정원 초과 -->
+<!-- 유파 정보 누락 -->
+
+
+###  http://example.org/pakdong/ext#T_SongUryong_SongMangap
+:T_SongUryong_SongMangap rdf:type owl:NamedIndividual ,
+                                  :Transmission ;
+
+                         :hasDisciple :Song_Mangap ;
+                         :hasMaster :Song_Uryong ;
+                         :inSchool :Dongpyeonje ;
+
+                         rdfs:label "전승: 송우룡→송만갑"@ko .
+<!-- 시작연도 누락 -->
+<!-- 유파 정보 누락 -->
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( :HolderRecognition
+                :PansoriWork
+                :Person
+                :School
+                :Transmission
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi
