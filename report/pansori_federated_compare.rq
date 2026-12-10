@@ -1,0 +1,81 @@
+# ---------------------------------------------------------------------------
+# [질의 2] 연합 질의(Federated Query): 우리 온톨로지 ↔ Wikidata 비교
+#   실행 환경: 우리 RDF(박동_ext.rdf)를 로드한 SPARQL 엔진 (Apache Jena arq/Fuseki, GraphDB 등)
+#     예) arq --data 박동_ext.rdf --query pansori_federated_compare.rq
+#   (Wikidata 서버는 외부 SERVICE 호출을 허용하지 않으므로, 로컬 엔진에서 SERVICE 로 Wikidata를 호출한다)
+#
+#   한 줄 = (Q번호, 비교 속성) 하나. status 값:
+#     같음      : 우리 값 집합 = 위키 값 집합
+#     다름      : 양쪽 모두 값이 있으나 하나도 겹치지 않음
+#     일부일치  : 겹치는 값도 있고, 한쪽에만 있는 값도 있음
+#     우리만    : 우리에게만 값이 있음
+#     위키만    : 위키에만 값이 있음
+#   비교 속성: label(한국어 라벨) / studiedUnder(스승, Q번호) / school(유파, Q번호)
+#   ※ hasRepertoire(보유 바탕)는 Wikidata에 대응 속성이 없어 비교에서 제외(우리 고유 정보)
+# ---------------------------------------------------------------------------
+PREFIX ext:  <http://example.org/pakdong/ext#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX wd:   <http://www.wikidata.org/entity/>
+PREFIX wdt:  <http://www.wikidata.org/prop/direct/>
+
+SELECT ?qid ?prop ?status ?oursValues ?wikiValues ?bothValues
+WHERE {
+  {
+    SELECT ?qid ?prop
+           (SUM(IF(?inOurs > 0 && ?inWiki > 0, 1, 0)) AS ?nBoth)
+           (SUM(IF(?inOurs > 0 && ?inWiki = 0, 1, 0)) AS ?nOurs)
+           (SUM(IF(?inOurs = 0 && ?inWiki > 0, 1, 0)) AS ?nWiki)
+           (GROUP_CONCAT(IF(?inOurs > 0 && ?inWiki = 0, CONCAT(?val, "; "), ""); SEPARATOR = "") AS ?o)
+           (GROUP_CONCAT(IF(?inOurs = 0 && ?inWiki > 0, CONCAT(?val, "; "), ""); SEPARATOR = "") AS ?w)
+           (GROUP_CONCAT(IF(?inOurs > 0 && ?inWiki > 0, CONCAT(?val, "; "), ""); SEPARATOR = "") AS ?b)
+    WHERE {
+      {
+        SELECT ?qid ?prop ?val (SUM(?l) AS ?inOurs) (SUM(?w) AS ?inWiki)
+        WHERE {
+          # ── (A) 우리 온톨로지 쪽 사실 ─────────────────────────────
+          {
+            ?x skos:closeMatch ?q .
+            FILTER(STRSTARTS(STR(?q), "http://www.wikidata.org/entity/"))
+            BIND(STRAFTER(STR(?q), "entity/") AS ?qid)
+            { ?x rdfs:label ?val . FILTER(LANG(?val) = "ko") BIND("label" AS ?prop) }
+            UNION
+            { # 사사 관계: 전승 이벤트의 제자→스승 (studiedUnder 체인과 동일)
+              ?t ext:hasDisciple ?x ; ext:hasMaster ?m .
+              ?m skos:closeMatch ?mq .
+              BIND(STRAFTER(STR(?mq), "entity/") AS ?val) BIND("studiedUnder" AS ?prop) }
+            UNION
+            { ?x ext:affiliatedWithSchool ?s . ?s skos:closeMatch ?sq .
+              BIND(STRAFTER(STR(?sq), "entity/") AS ?val) BIND("school" AS ?prop) }
+            BIND(1 AS ?l) BIND(0 AS ?w)
+          }
+          UNION
+          # ── (B) Wikidata 쪽 사실 (연합 질의) ──────────────────────
+          {
+            SERVICE <https://query.wikidata.org/sparql> {
+              VALUES ?wq { wd:Q12596623 wd:Q12615916 wd:Q6409431 wd:Q12602139 wd:Q12602876 wd:Q16178798
+                           wd:Q16183814 wd:Q11627221
+                           wd:Q5116417 wd:Q11288641 wd:Q6180119 wd:Q11255494 wd:Q4215985 }
+              { ?wq rdfs:label ?val . FILTER(LANG(?val) = "ko") BIND("label" AS ?prop) }
+              UNION { VALUES ?wq { wd:Q12596623 wd:Q12615916 wd:Q6409431 wd:Q12602139 wd:Q12602876 wd:Q16178798 } ?wq wdt:P1066 ?v . BIND(STRAFTER(STR(?v), "entity/") AS ?val) BIND("studiedUnder" AS ?prop) }
+              UNION { VALUES ?wq { wd:Q12596623 wd:Q12615916 wd:Q6409431 wd:Q12602139 wd:Q12602876 wd:Q16178798 } ?v  wdt:P802  ?wq . BIND(STRAFTER(STR(?v), "entity/") AS ?val) BIND("studiedUnder" AS ?prop) }
+              UNION { VALUES ?wq { wd:Q12596623 wd:Q12615916 wd:Q6409431 wd:Q12602139 wd:Q12602876 wd:Q16178798 } ?wq wdt:P135  ?v . BIND(STRAFTER(STR(?v), "entity/") AS ?val) BIND("school" AS ?prop) }
+              BIND(STRAFTER(STR(?wq), "entity/") AS ?qid)
+            }
+            BIND(0 AS ?l) BIND(1 AS ?w)
+          }
+        }
+        GROUP BY ?qid ?prop ?val
+      }
+    }
+    GROUP BY ?qid ?prop
+  }
+  BIND(IF(?nOurs = 0 && ?nWiki = 0, "같음",
+       IF(?nBoth = 0 && ?nWiki = 0, "우리만",
+       IF(?nBoth = 0 && ?nOurs = 0, "위키만",
+       IF(?nBoth = 0, "다름", "일부일치")))) AS ?status)
+  BIND(REPLACE(?o, "; $", "") AS ?oursValues)
+  BIND(REPLACE(?w, "; $", "") AS ?wikiValues)
+  BIND(REPLACE(?b, "; $", "") AS ?bothValues)
+}
+ORDER BY ?status ?qid ?prop
